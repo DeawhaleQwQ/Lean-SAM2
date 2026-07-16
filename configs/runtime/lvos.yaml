@@ -1,0 +1,43 @@
+config: sam2/configs/sam2.1/sam2.1_hiera_b+.yaml
+checkpoint: checkpoints/sam2.1_hiera_base_plus.pt
+lvos_root: datasets/LVOSv2/valid
+meta_json: datasets/LVOSv2/valid/meta.json
+out_root: outputs/lvos_inference
+device: cuda
+force_fp32: true
+
+mode: baseline
+max_videos: -1
+max_objects_per_video: -1
+video_names: []
+video_list_file: null
+
+mem_keep_ratio: 1.0
+enable_insurance: false
+enable_anchor: false
+anchor_ratio: 0.05
+anchor_min_tokens: 8
+anchor_max_tokens: 64
+anchor_lambda: 2.0
+enable_diversity_bank: false
+diversity_keep_ratio: 0.0
+diversity_min_tokens: 0
+diversity_max_tokens: 64
+diversity_usage_min: 0.0
+diversity_risk_gate: false
+diversity_risk_thr: 0.0
+diversity_debug: false
+diversity_debug_log_every: 0
+diversity_debug_dump_jsonl: null
+
+use_swr: false
+swr_wb_theta: 0.6
+swr_bypass_layers: ""
+swr_full_fallback_enable: false
+swr_full_fallback_every: 0
+swr_full_fallback_on_low_conf: false
+swr_full_fallback_area_change_thr: 0.0
+
+swr_log_every: 0
+swr_debug: false
+swr_replace_stage2_single_bypass: false

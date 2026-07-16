@@ -1,0 +1,37 @@
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+
+*.pt
+*.pth
+*.ckpt
+!checkpoints/bypass_bottleneck_*.pth
+outputs/
+output/
+exp_final/
+logs/
+cache_data/
+wandb/
+
+*.bak
+*.bak_*
+* copy.py
+*_ori.py
+*_备份.py
+
+# Result-incompatible or not-yet-release-ready development utilities.
+sam2/modeling/image_encoder_swr_legacy.py
+tools/unified_lvos_speed_benchmark.py
+
+*.mp4
+*.tar
+*.tar.gz
+*.zip
+
+# Local implementation notes are excluded from the public upload tree.
+docs/

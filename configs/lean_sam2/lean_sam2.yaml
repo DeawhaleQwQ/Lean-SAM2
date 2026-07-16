@@ -1,0 +1,49 @@
+# Lean-SAM2 主线配置：Base+ / Large
+mode: topk_usage_anchor_insurance_diversity
+
+# TAMP
+mem_keep_ratio: 0.25
+enable_anchor: true
+anchor_ratio: 0.05
+anchor_selection_strategy: diverse
+anchor_min_tokens: 8
+anchor_max_tokens: 64
+anchor_lambda: 2.0
+usage_anchor_fusion_mode: mul
+enable_diversity_bank: false
+
+# TCIM
+enable_insurance: true
+insurance_occl_thr: 0.7
+insurance_max_frames: 3
+enable_cross_frame_merge: false
+cfm_runtime_profile: original
+enable_ema_history_bank: true
+ema_history_bank_mode: fuse_into_latest_old_tail
+ema_history_fuse_rho_latest: 0.55
+ema_history_replace_old_tail_in_attn: true
+ema_history_update_policy: displaced_latest
+ema_history_soft_gate: true
+ema_history_score_thr: 0.0
+ema_history_score_temp: 0.2
+ema_history_score_gate: smooth_zero_sigmoid
+ema_history_score_beta: 1.0
+ema_history_area_gate: false
+ema_history_resident_prune: true
+
+# TARR
+use_swr: true
+swr_wb_theta: 0.7
+swr_theta_obj: 5.0
+swr_dilate_mask: true
+swr_dilate_kernel_size: 5
+swr_bypass_layers: null
+swr_full_fallback_enable: true
+swr_full_fallback_every: 0
+swr_full_fallback_on_low_conf: true
+swr_full_fallback_area_change_thr: 0.5
+swr_full_fallback_exact_encoder: false
+swr_anchor_rescue_enable: true
+swr_anchor_rescue_wb_theta: 0.5
+swr_anchor_rescue_max_win: 0
+swr_anchor_rescue_only_when_risky: false
