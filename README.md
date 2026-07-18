@@ -1,6 +1,6 @@
 # Lean-SAM2: Target-Anchored Memory and Encoder Acceleration for Video Object Segmentation
 
-Xudong Ouyang, Wenlun Zhang, Huazhong Liu, Yunshan Zhong (corresponding author)
+Xudong Ouyang, Wenlun Zhang, Yimin Xu, Huazhong Liu, Yunshan Zhong (corresponding author)
 
 ## Introduction
 
