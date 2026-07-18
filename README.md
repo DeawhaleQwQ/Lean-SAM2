@@ -31,7 +31,7 @@ Lean-SAM2 consists of three complementary components:
 - **Target-Anchored Risk-Aware Routing (TARR)** routes target-related windows through the original image encoder, processes background windows with a lightweight bypass, and restores full-window encoding when tracking confidence is low.
 
 <p align="center">
-  <img src="assets/TIP_Framework-1.png" width="100%" alt="Lean-SAM2 framework">
+  <img src="assets/framework-leansam-1.png" width="100%" alt="Lean-SAM2 framework">
 </p>
 
 ## Create Environment
