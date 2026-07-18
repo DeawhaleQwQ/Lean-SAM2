@@ -23,8 +23,10 @@ from lvos.runner import (
     build_summary,
     collect_predictor_module_timing,
     cleanup_inference_state,
+    configure_precision_backend,
     ensure_exists,
     ensure_local_sam2_import,
+    get_precision_backend_state,
     install_predictor_memory_probes,
     make_run_dir,
     maybe_start_python_mem_report,
@@ -425,6 +427,7 @@ def build_predictor_official_aligned(
     apply_postprocessing=None,
     require_full_lean=False,
 ):
+    configure_precision_backend(args.device, bool(args.force_fp32))
     sam2 = ensure_local_sam2_import()
     from sam2.build_sam import build_sam2_video_predictor, load_bypass_ckpt_for_swr
 
@@ -512,9 +515,6 @@ def build_predictor_official_aligned(
         except Exception as exc:
             print(f"[WARN] cannot force predictor model float(): {exc}")
         torch.set_default_dtype(torch.float32)
-        if torch.cuda.is_available():
-            torch.backends.cuda.matmul.allow_tf32 = True
-            torch.backends.cudnn.allow_tf32 = True
 
     apply_runtime_predictor_config(predictor, mode_cfg)
     apply_predictor_runtime_controls(predictor, args)
@@ -809,8 +809,6 @@ def run_lvos_evaluation(args, mode_cfg: Dict[str, Any], run_dir: Path):
         ensure_exists(Path(args.bypass_ckpt), "bypass_ckpt")
     if str(args.device).startswith("cuda") and not torch.cuda.is_available():
         raise SystemExit("CUDA device requested but torch.cuda.is_available() is False")
-
-    torch.set_float32_matmul_precision("high")
 
     maybe_start_python_mem_report(bool(args.python_mem_report))
     sam2 = ensure_local_sam2_import()
@@ -1159,6 +1157,9 @@ def main():
         rows, timing_rows, summary = run_lvos_evaluation(args, mode_cfg, run_dir)
         summary["config_files"] = list(args.config_file or [])
         summary["force_fp32"] = bool(args.force_fp32)
+        summary["precision_policy"] = get_precision_backend_state(
+            args.device, bool(args.force_fp32)
+        )
         summary["effective_args"] = effective_args
         summary["effective_mode_cfg"] = mode_cfg
         summary["anchor_debug_enabled"] = bool(

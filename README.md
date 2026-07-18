@@ -50,6 +50,12 @@ To install the optional notebook dependencies:
 pip install -e ".[notebooks]"
 ```
 
+Install the evaluation dependencies before running the LVOSv2 or SA-V evaluators:
+
+```bash
+pip install -e ".[eval]"
+```
+
 The SAM2 CUDA extension is optional. If it is not needed, install with:
 
 ```bash
@@ -108,6 +114,8 @@ python tools/vos_inference.py \
 ```
 
 For SA-V-style per-object masks, use the same command with `--per_obj_png_file`. Model configuration, method configuration, and bypass weights are selected automatically from `--sam2_model`.
+
+Inference defaults to BF16. To reproduce the reported speed results with strict FP32 and TF32 disabled, add `--precision fp32`.
 
 See [tools/README.md](tools/README.md) for advanced options and output files.
 

@@ -33,7 +33,7 @@ python tools/vos_inference_main.py \
   --output_mask_dir outputs/lean_sam2_small_lvosv2
 ```
 
-The public entry point uses bfloat16 inference and keeps video/state tensors on the GPU by default. Use `--precision fp32` for FP32 inference or `--offload_to_cpu` when GPU memory is limited.
+The public entry point uses bfloat16 inference and keeps video/state tensors on the GPU by default. Use `--precision fp32` for strict FP32 inference with TF32 disabled, as used by the reported speed protocol, or `--offload_to_cpu` when GPU memory is limited.
 
 Unknown options are forwarded to the advanced LVOSv2 runner. This makes focused overrides possible without duplicating the full low-level command:
 
@@ -77,7 +77,7 @@ python tools/lvos_inference.py \
   --out_root outputs/lean_sam2_advanced \
   --aligned_run_mode full-eval \
   --aligned_propagate_impl wj \
-  --disable_force_fp32
+  --force_fp32
 ```
 
 Use `python tools/lvos_inference.py --help` for the complete low-level option list.

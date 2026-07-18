@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import ast
+import re
 from pathlib import Path
 
 import yaml
@@ -9,6 +11,21 @@ CONFIG_DIR = ROOT / "configs" / "lean_sam2"
 PUBLIC_INFERENCE_ENTRYPOINT = ROOT / "tools" / "vos_inference_main.py"
 PUBLIC_LVOS_RUNNER = ROOT / "tools" / "lvos_inference.py"
 INTERNAL_LVOS_RUNNER = ROOT / "tools" / "lvos" / "runner.py"
+PUBLIC_LVOS_EVALUATOR = ROOT / "tools" / "evaluation_method.py"
+LVOS_EVALUATOR_MODULES = tuple(
+    ROOT / "tools" / "lvos" / filename
+    for filename in (
+        "lvos_seperate.py",
+        "metrics.py",
+        "results.py",
+        "utils.py",
+    )
+)
+LVOS_SPLIT_FILES = (
+    ROOT / "unseen_videos.txt",
+    ROOT / "unsupervised_videos.txt",
+)
+SETUP_PATH = ROOT / "setup.py"
 
 EXPECTED_COMMON = {
     "mem_keep_ratio": 0.25,
@@ -64,15 +81,82 @@ def load_config(path: Path):
         return yaml.safe_load(handle)
 
 
+def load_setup_constants():
+    tree = ast.parse(SETUP_PATH.read_text(encoding="utf-8"), filename=str(SETUP_PATH))
+    values = {}
+    wanted = {
+        "NAME",
+        "VERSION",
+        "DESCRIPTION",
+        "URL",
+        "AUTHOR",
+        "AUTHOR_EMAIL",
+        "REQUIRED_PACKAGES",
+        "EXTRA_PACKAGES",
+    }
+    for node in tree.body:
+        if not isinstance(node, ast.Assign) or len(node.targets) != 1:
+            continue
+        target = node.targets[0]
+        if isinstance(target, ast.Name) and target.id in wanted:
+            values[target.id] = ast.literal_eval(node.value)
+    missing = sorted(wanted - values.keys())
+    if missing:
+        raise SystemExit(f"setup.py metadata is missing: {missing}")
+    return values
+
+
+def requirement_names(requirements):
+    return {
+        re.split(r"[<>=!~\[]", requirement, maxsplit=1)[0].strip().lower()
+        for requirement in requirements
+    }
+
+
 def main():
-    required_entrypoints = (
+    required_release_files = (
         PUBLIC_INFERENCE_ENTRYPOINT,
         PUBLIC_LVOS_RUNNER,
         INTERNAL_LVOS_RUNNER,
+        PUBLIC_LVOS_EVALUATOR,
+        *LVOS_EVALUATOR_MODULES,
+        *LVOS_SPLIT_FILES,
     )
-    for entrypoint in required_entrypoints:
-        if not entrypoint.is_file():
-            raise SystemExit(f"missing inference entry point: {entrypoint}")
+    for path in required_release_files:
+        if not path.is_file():
+            raise SystemExit(f"missing required release file: {path}")
+
+    setup_values = load_setup_constants()
+    expected_metadata = {
+        "NAME": "lean-sam2",
+        "VERSION": "0.1.0",
+        "URL": "https://github.com/DeawhaleQwQ/Lean-SAM2",
+    }
+    for key, expected in expected_metadata.items():
+        if setup_values[key] != expected:
+            raise SystemExit(
+                f"setup.py: {key}={setup_values[key]!r}, expected {expected!r}"
+            )
+    required_names = requirement_names(setup_values["REQUIRED_PACKAGES"])
+    if "opencv-python" not in required_names:
+        raise SystemExit("setup.py: opencv-python must be a runtime dependency")
+    eval_names = requirement_names(setup_values["EXTRA_PACKAGES"].get("eval", []))
+    expected_eval_names = {"pandas", "scipy", "scikit-image"}
+    if not expected_eval_names.issubset(eval_names):
+        missing = sorted(expected_eval_names - eval_names)
+        raise SystemExit(f"setup.py: eval extra is missing {missing}")
+
+    runner_source = INTERNAL_LVOS_RUNNER.read_text(encoding="utf-8")
+    strict_fp32_markers = (
+        'torch.set_float32_matmul_precision("highest" if strict_fp32 else "high")',
+        "torch.backends.cuda.matmul.allow_tf32 = False",
+        "torch.backends.cudnn.allow_tf32 = False",
+    )
+    missing_markers = [
+        marker for marker in strict_fp32_markers if marker not in runner_source
+    ]
+    if missing_markers:
+        raise SystemExit(f"strict FP32 policy is incomplete: {missing_markers}")
 
     configs = {
         "base_plus_large": CONFIG_DIR / "lean_sam2.yaml",

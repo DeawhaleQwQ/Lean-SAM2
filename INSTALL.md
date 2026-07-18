@@ -12,6 +12,11 @@ Then, install SAM 2 from the root of this repository via
 pip install -e ".[notebooks]"
 ```
 
+To install the dependencies required by the LVOSv2 and SA-V evaluators, use:
+```bash
+pip install -e ".[eval]"
+```
+
 Note that you may skip building the SAM 2 CUDA extension during installation via environment variable `SAM2_BUILD_CUDA=0`, as follows:
 ```bash
 # skip the SAM 2 CUDA extension

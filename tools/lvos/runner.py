@@ -2016,6 +2016,9 @@ def main():
         total_end_to_end_time_sec = float(time.perf_counter() - overall_start)
         summary["config_files"] = list(args.config_file or [])
         summary["force_fp32"] = bool(args.force_fp32)
+        summary["precision_policy"] = get_precision_backend_state(
+            args.device, bool(args.force_fp32)
+        )
         summary["module_timing"] = bool(args.module_timing)
         summary["effective_args"] = effective_args
         summary["effective_mode_cfg"] = mode_cfg
@@ -2304,6 +2307,7 @@ def build_predictor(
     args: argparse.Namespace,
     mode_cfg: Dict[str, Any],
 ):
+    configure_precision_backend(args.device, bool(args.force_fp32))
     sam2 = ensure_local_sam2_import()
     from sam2.build_sam import build_sam2_video_predictor, load_bypass_ckpt_for_swr
 
@@ -2375,9 +2379,6 @@ def build_predictor(
         except Exception as exc:
             print(f"[WARN] cannot force predictor model float(): {exc}")
         torch.set_default_dtype(torch.float32)
-        if torch.cuda.is_available():
-            torch.backends.cuda.matmul.allow_tf32 = True
-            torch.backends.cudnn.allow_tf32 = True
 
     apply_runtime_predictor_config(predictor, mode_cfg)
     apply_predictor_runtime_controls(predictor, args)
@@ -3105,6 +3106,41 @@ def make_autocast_context(device_text: str, force_fp32: bool):
     return nullcontext()
 
 
+def get_precision_backend_state(device_text: str, force_fp32: bool) -> Dict[str, Any]:
+    cuda_active = str(device_text).startswith("cuda") and torch.cuda.is_available()
+    if bool(force_fp32):
+        mode = "strict_fp32"
+    elif cuda_active:
+        mode = "bf16"
+    else:
+        mode = "fp32_cpu"
+    return {
+        "mode": mode,
+        "autocast": "cuda_bfloat16" if mode == "bf16" else "disabled",
+        "float32_matmul_precision": torch.get_float32_matmul_precision(),
+        "cuda_matmul_allow_tf32": (
+            bool(torch.backends.cuda.matmul.allow_tf32) if cuda_active else None
+        ),
+        "cudnn_allow_tf32": (
+            bool(torch.backends.cudnn.allow_tf32) if cuda_active else None
+        ),
+    }
+
+
+def configure_precision_backend(
+    device_text: str, force_fp32: bool
+) -> Dict[str, Any]:
+    """Apply the public BF16 or strict-FP32 execution policy."""
+    strict_fp32 = bool(force_fp32)
+    torch.set_float32_matmul_precision("highest" if strict_fp32 else "high")
+    if strict_fp32 and str(device_text).startswith("cuda") and torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+    state = get_precision_backend_state(device_text, force_fp32)
+    print(f"[PRECISION] {json.dumps(state, sort_keys=True)}")
+    return state
+
+
 def make_run_dir(out_root: Path, mode: str) -> Path:
     timestamp = time.strftime("%Y%m%d_%H%M%S")
     run_dir = out_root / f"{timestamp}_{mode}"
@@ -3198,8 +3234,6 @@ def run_eval(
         ensure_exists(Path(args.bypass_ckpt), "bypass_ckpt")
     if str(args.device).startswith("cuda") and not torch.cuda.is_available():
         die("CUDA device requested but torch.cuda.is_available() is False")
-
-    torch.set_float32_matmul_precision("high")
 
     maybe_start_python_mem_report(bool(args.python_mem_report))
     predictor, resolved_config_name, _ = build_predictor(args, mode_cfg)

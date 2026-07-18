@@ -15,6 +15,7 @@ import numpy as np
 import torch
 from PIL import Image
 
+from lvos.runner import get_precision_backend_state
 from lvos.runner import parse_args as parse_runtime_args
 from lvos.runner import resolve_mode_config
 from lvos_inference import build_predictor_official_aligned
@@ -525,6 +526,9 @@ def main():
         "bypass_checkpoint": bypass_ckpt,
         "bypass_load": bypass_info,
         "precision": args.precision,
+        "precision_policy": get_precision_backend_state(
+            args.device, bool(runtime_args.force_fp32)
+        ),
         "per_obj_png_file": bool(args.per_obj_png_file),
         "apply_postprocessing": bool(args.apply_postprocessing),
         "effective_components": {

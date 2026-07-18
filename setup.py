@@ -8,12 +8,12 @@ import os
 from setuptools import find_packages, setup
 
 # Package metadata
-NAME = "SAM-2"
-VERSION = "1.0"
-DESCRIPTION = "SAM 2: Segment Anything in Images and Videos"
-URL = "https://github.com/facebookresearch/sam2"
-AUTHOR = "Meta AI"
-AUTHOR_EMAIL = "segment-anything@meta.com"
+NAME = "lean-sam2"
+VERSION = "0.1.0"
+DESCRIPTION = "Target-Anchored Memory and Encoder Acceleration for Video Object Segmentation"
+URL = "https://github.com/DeawhaleQwQ/Lean-SAM2"
+AUTHOR = "Xudong Ouyang, Wenlun Zhang, Yimin Xu, Huazhong Liu, Yunshan Zhong"
+AUTHOR_EMAIL = "yszhong01@gmail.com"
 LICENSE = "Apache 2.0"
 
 # Read the contents of README file
@@ -29,9 +29,15 @@ REQUIRED_PACKAGES = [
     "hydra-core>=1.3.2",
     "iopath>=0.1.10",
     "pillow>=9.4.0",
+    "opencv-python>=4.7.0",
 ]
 
 EXTRA_PACKAGES = {
+    "eval": [
+        "pandas>=2.2.2",
+        "scipy>=1.10.0",
+        "scikit-image>=0.24.0",
+    ],
     "notebooks": [
         "matplotlib>=3.9.1",
         "jupyter>=1.0.0",
