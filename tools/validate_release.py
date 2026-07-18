@@ -23,7 +23,6 @@ LVOS_EVALUATOR_MODULES = tuple(
 )
 LVOS_SPLIT_FILES = (
     ROOT / "unseen_videos.txt",
-    ROOT / "unsupervised_videos.txt",
 )
 SETUP_PATH = ROOT / "setup.py"
 

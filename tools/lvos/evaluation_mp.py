@@ -249,12 +249,14 @@ class LVOSEvaluation(object):
         for vi in range(len(self.unseen_videos)):
             self.unseen_videos[vi] = self.unseen_videos[vi].strip()
 
-        self.unsup_videos = _resolve_split_file(
-            lvos_root, codalab, "unsupervised_videos.txt"
-        )
-        self.unsup_videos = open(self.unsup_videos, mode="r").readlines()
-        for vi in range(len(self.unsup_videos)):
-            self.unsup_videos[vi] = self.unsup_videos[vi].strip()
+        self.unsup_videos = []
+        if task != "semi-supervised":
+            unsup_path = _resolve_split_file(
+                lvos_root, codalab, "unsupervised_videos.txt"
+            )
+            self.unsup_videos = open(unsup_path, mode="r").readlines()
+            for vi in range(len(self.unsup_videos)):
+                self.unsup_videos[vi] = self.unsup_videos[vi].strip()
 
     def update_pbar(self, result):
         self.final_score.append[result[0], result[1], result[2]]

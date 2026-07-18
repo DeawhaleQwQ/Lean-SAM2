@@ -133,6 +133,11 @@ python tools/evaluation_method.py \
   --results_path /path/to/run_dir/predictions
 ```
 
+The LVOS dataset reader, metrics, and result loader under `tools/lvos` are
+sourced from the [official LVOS evaluation toolkit](https://github.com/LingyiHongfd/lvos-evaluation).
+Lean-SAM2 only adapts split-file path resolution and result diagnostics; the
+official J, F, and V metric computations are unchanged.
+
 Evaluate SA-V per-object predictions with:
 
 ```bash

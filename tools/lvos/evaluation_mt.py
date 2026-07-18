@@ -58,12 +58,14 @@ class LVOSEvaluation(object):
         for vi in range(len(self.unseen_videos)):
             self.unseen_videos[vi] = self.unseen_videos[vi].strip()
 
-        self.unsup_videos = _resolve_split_file(
-            lvos_root, codalab, "unsupervised_videos.txt"
-        )
-        self.unsup_videos = open(self.unsup_videos, mode="r").readlines()
-        for vi in range(len(self.unsup_videos)):
-            self.unsup_videos[vi] = self.unsup_videos[vi].strip()
+        self.unsup_videos = []
+        if task != "semi-supervised":
+            unsup_path = _resolve_split_file(
+                lvos_root, codalab, "unsupervised_videos.txt"
+            )
+            self.unsup_videos = open(unsup_path, mode="r").readlines()
+            for vi in range(len(self.unsup_videos)):
+                self.unsup_videos[vi] = self.unsup_videos[vi].strip()
 
     def _evaluate_semisupervised(self, seq, results, all_void_masks, metric):
         seq_name = list(seq.keys())[0]

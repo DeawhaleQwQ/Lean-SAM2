@@ -96,6 +96,11 @@ python tools/evaluation_method.py \
   --results_path /path/to/run_dir/predictions
 ```
 
+The metric implementation is taken from the official
+[LVOS evaluation toolkit](https://github.com/LingyiHongfd/lvos-evaluation).
+Repository-specific changes are limited to robust split-file lookup and
+additional result diagnostics; metric computation is unchanged.
+
 Important run artifacts include:
 
 - `args.json`: command, loaded YAML files, CLI overrides, and the effective configuration.
