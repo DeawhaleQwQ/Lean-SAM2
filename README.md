@@ -1,6 +1,8 @@
-# Lean-SAM2: Target-Anchored Memory and Encoder Acceleration for Video Object Segmentation
+# Lean-SAM2: Target-Anchored Memory and Encoder Acceleration for SAM2
 
 Xudong Ouyang, Wenlun Zhang, Yimin Xu, Huazhong Liu, Yunshan Zhong (corresponding author)
+
+**Paper:** [Lean-SAM2: Target-Anchored Memory and Encoder Acceleration for SAM2](https://arxiv.org/abs/2607.19811)
 
 ## Introduction
 
@@ -13,6 +15,7 @@ This repository contains the official implementation of **Lean-SAM2**, a lightwe
   - [Inference](#inference)
   - [Evaluation](#evaluation)
 - [Main Results](#main-results)
+- [Citation](#citation)
 - [Acknowledgments](#acknowledgments)
 - [License](#license)
 
@@ -158,6 +161,12 @@ The following results are measured on LVOSv2 valid. Accuracy is reported as J&F 
 | Base+ | **Lean-SAM2** | **82.4** | **1.417x** |
 | Large | SAM2.1 | 84.2 | 1.000x |
 | Large | **Lean-SAM2** | **83.6** | **1.412x** |
+
+## Citation
+
+If you find Lean-SAM2 useful in your research, please cite our paper through
+[Google Scholar](https://scholar.google.com/scholar_lookup?arxiv_id=2607.19811).
+The full paper is available at [arXiv:2607.19811](https://arxiv.org/abs/2607.19811).
 
 ## Acknowledgments
 
